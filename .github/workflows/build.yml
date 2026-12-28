@@ -8,11 +8,38 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.6.0'
       - run: unzip -o FluffyCat.zip
+      - name: Use newer build settings
+        run: |
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '9.5.0' }
+
+          android {
+              namespace = 'app.fluffycat'
+              compileSdk {
+                  version = release(37) { minorApiLevel = 2 }
+              }
+              defaultConfig {
+                  applicationId = 'app.fluffycat'
+                  minSdk = 26
+                  targetSdk = 36
+                  versionCode = 1
+                  versionName = '1.0'
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          dependencies {
+              implementation 'org.mozilla.geckoview:geckoview-armeabi-v7a:162.0.20261214154921'
+          }
+          EOF
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
